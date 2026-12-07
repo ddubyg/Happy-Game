@@ -38,7 +38,10 @@ else{
 </main>
 </div>
 @if(phase != CrashPhase.Normal){
-    <section class="crash-layer" role="status" aria-label="Frustration overload">
+    <section class="crash-layer @phase.ToString().ToLowerInvariant()" role="status" aria-label="Frustration overload">
+        @if(phase == CrashPhase.Blast){
+            <div class="burst" aria-label="The form explodes"></div>
+        }
         @if(phase == CrashPhase.Fuse){
             <img class="bomb" src="art/bomb.png" alt="Pixel bomb with a burning fuse" />
             <h2>Frustration overload</h2>
@@ -74,7 +77,19 @@ else{
         watch.Start();
         timer=new(_=>_ = InvokeAsync(Tick), null,1000,1000);
     }
-    void Tick(){if(finished || phase != CrashPhase.Normal)return; Earned[2] |= watch.Elapsed.TotalMinutes>=1; StateHasChanged();}
+    void Tick(){
+        if(finished || phase == CrashPhase.Aftermath)return;
+        if(phase == CrashPhase.Fuse && crashClock.ElapsedMilliseconds >= 1400){
+            phase=CrashPhase.Blast;
+            crashClock.Restart();
+        }
+        else if(phase == CrashPhase.Blast && crashClock.ElapsedMilliseconds >= 1100){
+            phase=CrashPhase.Aftermath;
+            crashClock.Reset();
+        }
+        if(phase == CrashPhase.Normal)Earned[2] |= watch.Elapsed.TotalMinutes>=1;
+        StateHasChanged();
+    }
     void TypePassword(string? typed){
         typed ??= "";
 
