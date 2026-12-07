@@ -39,7 +39,10 @@ else{
 </div>
 @if(phase != CrashPhase.Normal){
     <section class="crash-layer" role="status" aria-label="Frustration overload">
-        <h2>Frustration overload</h2>
+        @if(phase == CrashPhase.Fuse){
+            <img class="bomb" src="art/bomb.png" alt="Pixel bomb with a burning fuse" />
+            <h2>Frustration overload</h2>
+        }
     </section>
 }
 @code{
