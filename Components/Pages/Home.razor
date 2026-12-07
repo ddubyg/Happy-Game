@@ -1,0 +1,100 @@
+@page "/"
+@rendermode InteractiveServer
+@implements IDisposable
+@using System.Diagnostics
+
+<PageTitle>Happy Game! | Registration Quest</PageTitle>
+<header class="topbar"><div class="shell flex items-center justify-between"><div class="brand flex items-center gap-3"><img src="art/sun.png" alt="" />Happy Game!</div><div class="online flex items-center gap-2"><i></i> System online</div></div></header>
+<main class="shell">
+<section class="hero"><div class="hero-copy"><span class="ribbon">✦ HAPPY OS / V1.0</span><h1>Registration Quest</h1><p>One simple form. What could possibly go wrong?</p></div></section>
+<div class="dashboard">
+<section class="window registration"><div class="titlebar blue"><span>▣ &nbsp; registration.exe</span><span aria-hidden="true" class="chrome">▔ &nbsp;□</span></div>
+@if (!finished){
+<div class="steps flex items-center justify-between"><b>STEP 0@(step + 1) / 04</b><div class="segments">@for(int i=0;i<4;i++){<i class="@(i<=step?"filled":"")"></i>}</div></div>
+<form class="formbody" @onsubmit="Advance" @onsubmit:preventDefault>
+<h2>@Headings[step]</h2><p class="description">@Descriptions[step]</p>
+@if(step==0){<label for="alias">Username</label><input id="alias" placeholder="e.g. happycamper" maxlength="32" autocomplete="off" @bind="alias" @bind:event="oninput" />}
+else if(step==1){<label for="mail">Pretend email address</label><div class="email"><input id="mail" placeholder="happycamper" maxlength="32" @bind="mail" @bind:event="oninput"/><button type="button" class="domain" @onclick="CycleDomain">@@@Domains[domain] ↻</button></div>}
+else if(step==2){<label for="pass">Disposable game password</label><input id="pass" type="text" autocomplete="off" placeholder="Make one up for the game" maxlength="40" @bind:get="pass" @bind:set="TypePassword" @bind:event="oninput"/><div class="digitdesk"><span>Number dispenser</span><button type="button" @onclick="StampDigit">Stamp @nextDigit ↓</button></div>}
+else{<label class="agree"><input type="checkbox" @bind="agree"/> I accept the entirely reasonable terms.</label>}
+<p class="hint" aria-live="polite"><span>✦</span> @(hint ?? Hints[step])</p>
+<div class="formfoot flex items-center justify-between"><span class="required">* Required field</span><button class="action @(step==3 && dodges==1?"shift":"")" type="submit">@(step==3?"Finish":"Continue") <span>→</span></button></div>
+</form>}
+else{
+<div class="certificate"><span class="ribbon">★ CERTIFICATE OF COMPLETION</span><h2>Certified Form Filler</h2><p>Awarded to <strong>@alias</strong> for the extraordinary feat of creating one pretend account.</p><p>@TimeText elapsed · @misses misclicks · @Frustration% frustration</p><button class="action" @onclick="Restart">Play again ↻</button></div>}
+</section>
+<aside class="window monitor"><div class="titlebar green"><span>▥ &nbsp; session_monitor.sys</span><span class="chrome">▔</span></div><div class="monitorbody"><h2>Session Monitor</h2>
+<div class="stat"><span><i class="clock">◷</i>Elapsed time</span><strong>@TimeText</strong></div>
+<div class="stat"><span><i class="cursor">➤</i>Misclicks</span><strong>@misses.ToString("00")</strong></div>
+<div class="stat last"><span><i class="heart">♥</i>Frustration</span><strong>@Frustration%</strong></div>
+<div class="meter"><div style="width:@(Frustration)%"></div></div>
+<div class="mood"><img src="art/sun.png" alt=""/><span>@Mood</span></div>
+</div></aside></div>
+<section class="window awards"><div class="titlebar yellow"><span>☆ &nbsp; achievements.log</span><b>@Earned.Count(x=>x) / 4 unlocked</b></div><div class="badges">
+@for(int i=0;i<4;i++){var index=i;<button class="badge @(Earned[i]?"won":"")" @onclick="()=>ShowBadge(index)" aria-expanded="@(shownBadge==i)"><span class="badgeicon">@Icons[i]</span><span><strong>@Badges[i]</strong><small>@(Earned[i]?"Unlocked":"Locked")</small></span></button>}
+</div>@if(shownBadge>=0){<p class="badgeinfo" role="status"><b>@Badges[shownBadge]</b> · @BadgeNotes[shownBadge]</p>}</section>
+<footer class="flex justify-between"><span>● &nbsp; Happy OS is running</span><span>Made with excessive optimism.</span></footer>
+</main>
+@code{
+    readonly string[] Headings = ["Pick a username", "Deliver some mail", "Secure the account", "One last formality"];
+    readonly string[] Descriptions = ["Every great adventure starts with a questionable username.", "The mail department only accepts its own cheerful domain.", "Our security officer has very specific tastes.", "Please confirm your enthusiasm for paperwork."];
+    readonly string[] Hints = ["Tip: Choose something that sparks joy.", "Click the domain to cycle until you reach joy.test.", "Type a capital H and use the dispenser for a digit. Six characters minimum.", "The finish button has commitment issues. Keep trying."];
+    readonly string[] Domains = ["oops.test","later.test","joy.test"];
+    readonly string[] Badges = ["First Steps","Oops!","Still Here","Form Legend"];
+    readonly string[] Icons = ["⚑","➤","◷","★"];
+    readonly string[] BadgeNotes = ["Complete the username step.","Make your first misclick.","Spend one minute in registration.","Finish the registration quest."];
+    readonly bool[] Earned = new bool[4];
+    readonly Stopwatch watch = new();
+    System.Threading.Timer? timer;
+    int nextDigit=7;
+    int step, domain, misses, dodges, shownBadge=-1;
+    string alias="",mail="",pass="";
+    string? hint;
+    bool agree, finished;
+    int Frustration => Math.Min(100,misses*12);
+    string TimeText => $"{(int)watch.Elapsed.TotalMinutes:00}:{watch.Elapsed.Seconds:00}";
+    string Mood => Frustration switch { 0=>"“You're doing great!”", <36=>"“Look at you, still trying!”", <72=>"“Have you tried smiling?”", _=>"“Everything is completely fine.”"};
+    protected override void OnAfterRender(bool firstRender){
+        if(!firstRender)return;
+        watch.Start();
+        timer=new(_=>_ = InvokeAsync(Tick), null,1000,1000);
+    }
+    void Tick(){if(finished)return; Earned[2] |= watch.Elapsed.TotalMinutes>=1; StateHasChanged();}
+    void TypePassword(string? typed){
+        typed ??= "";
+
+        if(typed.Count(char.IsDigit)>pass.Count(char.IsDigit)){
+            Fail("The number keys are on strike. Use the number dispenser below.");
+
+            return;
+        }
+        pass=typed;
+    }
+    void StampDigit(){
+        if(pass.Length>=40){Fail("The dispenser needs one empty space.");return;}
+        pass+=nextDigit.ToString();nextDigit=(nextDigit+3)%10;hint=null;
+    }
+    void CycleDomain()=>domain=(domain+1)%Domains.Length;
+    void ShowBadge(int i)=>shownBadge=shownBadge==i?-1:i;
+    void Fail(string message){hint=message;misses++;Earned[1]=true;}
+    void Advance(){
+        if(finished)return;
+        if(step==0){
+            if(alias.Trim().Length<3){Fail("At least three characters, please. Joy takes up space.");return;}
+            if(!alias.TrimEnd().EndsWith('!')){Fail("The joy inspector demands an exclamation mark at the end!");return;}
+            Earned[0]=true;
+        }
+        if(step==1 && (domain!=2 || !System.Text.RegularExpressions.Regex.IsMatch(mail,@"^[a-zA-Z0-9._+-]+$"))){Fail("Use letters or digits before the @ and click the domain until it says joy.test.");return;}
+        if(step==2 && (pass.Length<6 || !pass.Any(char.IsDigit) || !pass.Contains('H'))){Fail("Security insists on 6 characters, a digit, and an uppercase H. Stamp a digit onto Happy.");return;}
+        if(step==3){
+            if(!agree){Fail("Please tick the enthusiasm box. Enthusiastically.");return;}
+            if(dodges++<2){Fail(dodges==1?"Finish scooted over. Catch it again.":"Fine. One more click and it's official.");return;}
+            watch.Stop();Earned[2] |= watch.Elapsed.TotalMinutes>=1;Earned[3]=true;finished=true;pass="";return;
+        }
+        hint=null;step++;
+    }
+    void Restart(){nextDigit=7;step=domain=misses=dodges=0;shownBadge=-1;alias=mail=pass="";agree=finished=false;hint=null;Array.Clear(Earned);watch.Restart();}
+    public void Dispose()=>timer?.Dispose();
+}
+
+
