@@ -39,3 +39,9 @@
 
 .desktop.aftermath{visibility:hidden}.crash-layer.aftermath{background:#293144}
 .crash-report{width:min(440px,100%)}.report-body{padding:30px 18px}.report-body p{margin:12px 0 22px;font:14px var(--mono)}
+
+@media(prefers-reduced-motion:reduce){
+    .bomb,.burst,.desktop.blast .registration,.desktop.blast .hero,.desktop.blast .monitor,.desktop.blast .awards,.desktop.blast .topbar,.desktop.blast footer{animation:none}
+    .crash-layer.blast{background:#ffdfa1}
+    .meter div{transition:none}
+}
