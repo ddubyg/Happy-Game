@@ -1,0 +1,21 @@
+.puzzle {
+    min-width: 0;
+    margin: 16px 0;
+    padding: 14px;
+    border: 1px solid var(--line);
+    background: #f1f4e9;
+    font: 14px/1.5 var(--mono);
+}
+.puzzle legend { padding: 0 6px; font-weight: bold; }
+.puzzle p { margin: 4px 0 12px; }
+.puzzle code { font-size: clamp(11px, 3vw, 15px); letter-spacing: .03em; }
+.ticket { display: inline-block; padding: 4px 14px; border: 1px dashed var(--line); background: #fff4ba; font-size: 24px; letter-spacing: .22em; }
+.lamp-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; max-width: 265px; margin: 12px 0; }
+.lamp { min-height: 42px; border: 2px solid var(--line); background: #d8dedc; font: bold 14px var(--mono); cursor: pointer; }
+.lamp.lit { background: #ffcb5b; box-shadow: inset 0 -4px #dfa83a; }
+.puzzle button:disabled { opacity: .6; cursor: default; }
+.seal-strip { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+.seal-strip span { padding: 5px 8px; border: 1px solid var(--line); background: #fff4ba; }
+.readings { border-collapse: collapse; width: 100%; margin-top: 12px; text-align: center; }
+.readings :is(td,th) { border-bottom: 1px dashed #a9b3a0; padding: 3px; }
+.readings tbody tr:first-child { background: #e3edce; }

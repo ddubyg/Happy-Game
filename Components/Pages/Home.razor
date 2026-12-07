@@ -18,9 +18,9 @@
 @if(step==0){<fieldset class="puzzle"><legend>Badge printer</legend><strong class="ticket">@badge.Print</strong>
 <p>Read the ticket right to left. Move each letter back @badge.Shift places in the alphabet, wrapping A to Z. Add your four decoded capitals to the end of your nickname.</p>
 <code>ABCDEFGHIJKLMNOPQRSTUVWXYZ</code></fieldset><label for="alias">Username</label><input id="alias" placeholder="nickname-CODE!" maxlength="32" autocomplete="off" @bind="alias" @bind:event="oninput" />}
-else if(step==1){<label for="mail">Pretend email address</label><div class="email"><input id="mail" placeholder="e.g. happycamper" autocomplete="off" spellcheck="false" maxlength="32" @bind:get="mail" @bind:set="EditMail" @bind:event="oninput"/><button type="button" class="domain" aria-label="@($"Change email ending. Currently @{Domains[domain]}")" @onclick="CycleDomain">@@@Domains[domain] ↻</button></div><fieldset class="puzzle"><legend>Mail routing panel</legend><p>Clear all 16 lamps to send your address. A switch flips its own lamp and its neighbors above, below, left and right. Press it twice to undo.</p>
+else if(step==1){<label for="mail">Pretend email address</label><div class="email"><input id="mail" placeholder="e.g. happycamper" autocomplete="off" spellcheck="false" maxlength="32" @bind:get="mail" @bind:set="EditMail" @bind:event="oninput"/><button type="button" class="domain" aria-label="@($"Change email ending. Currently @{Domains[domain]}")" @onclick="CycleDomain">@@@Domains[domain] ↻</button></div><fieldset class="puzzle"><legend>Mail routing panel</legend><p>Clear all 16 lamps to send your address. A switch flips its own lamp and its neighbors above, below, left and right. Press it twice to undo. Try a pattern across row one, then work down: press below each lit lamp to clear the row above. You get one free trace.</p>
 <div class="lamp-grid">@for(int i=0;i<16;i++){var key=i;bool lit=(router.Lamps & (1<<i))!=0;<button class="lamp @(lit?"lit":"")" type="button" aria-label="@($"Row {i/4+1}, column {i%4+1}")" aria-pressed="@lit.ToString().ToLowerInvariant()" disabled="@(router.Lamps==0)" @onclick="()=>router.Press(key)">@(lit?"ON":"off")</button>}</div>
-<button type="button" class="domain" @onclick="ResetRouter">Reset panel</button> <button type="button" class="domain" disabled="@(router.Lamps==0)" @onclick="TraceRoute">Trace one switch</button></fieldset>
+<button type="button" class="domain" @onclick="ResetRouter">Reset panel</button> <button type="button" class="domain" disabled="@(router.Lamps==0 || traceUsed)" @onclick="TraceRoute">@(traceUsed ? "Trace used" : "Trace one switch")</button></fieldset>
 <p class="address-preview">Your address: <strong>@($"{mail}@{Domains[domain]}")</strong></p>}
 else if(step==2){<label for="pass">Disposable game password</label><input id="pass" type="text" autocomplete="off" placeholder="Make one up for the game" maxlength="40" @bind:get="pass" @bind:set="TypePassword" @bind:event="oninput"/><div class="digitdesk"><span>Number dispenser</span><button type="button" @onclick="StampDigit">Stamp @nextDigit ↓</button></div>
 <fieldset class="puzzle"><legend>Security dial</legend><p>Crack a four-digit code using 1 through 6. Digits can repeat. Exact means right digit and position. Misplaced means right digit in another position. Each digit counts once.</p>
@@ -79,7 +79,7 @@ else{
 }
 @code{
     readonly string[] Headings = ["Pick a username", "Deliver some mail", "Secure the account", "One last formality"];
-    readonly string[] Descriptions = ["Every great adventure starts with a questionable username.", "The mail department only accepts its own cheerful domain.", "Our security officer has very specific tastes.", "Please confirm your enthusiasm for paperwork."];
+    readonly string[] Descriptions = ["The badge printer encrypted the suffix for your username.", "Build your address and clear the routing panel to deliver it.", "Set a disposable password and crack the security dial.", "The records office requires three correctly stamped batches."];
     readonly string[] Hints = ["Format: nickname-CODE! Example: moving B back three gives Y.", "Type happycamper in the box. Click the yellow button twice to get @joy.test, then Continue.", "Type a capital H and use the dispenser for a digit. Six characters minimum.", "Each strip stays visible for four seconds. Take as long as you need to stamp it."];
     readonly string[] Domains = ["oops.test","later.test","joy.test"];
     readonly string[] Badges = ["First Steps","Oops!","Still Here","Form Legend"];
@@ -122,9 +122,11 @@ else{
         else hint="Dial unlocked. Your password can now be filed.";
     }
     MailRouter router = new();
+    bool traceUsed;
     void ResetRouter(){router.Reset();hint=null;}
     void TraceRoute(){
-        if(router.Lamps==0)return;
+        if(router.Lamps==0 || traceUsed)return;
+        traceUsed=true;
         var key=router.NextSwitch;
         hint=$"A shortest route starts at row {key/4+1}, column {key%4+1}.";
     }
@@ -214,6 +216,7 @@ else{
             if(router.Lamps!=0){Fail("The mail panel still has lit lamps. Trace one switch if you need a clue.");return;}
             if(domain!=2){Fail("Click the yellow button until it reads @joy.test, then Continue.");return;}
         }
+        if(step==2 && !dial.Open && guess.Length>0){TestDial();return;}
         if(step==2 && !dial.Open){Fail("Unlock the security dial first.");return;}
         if(step==2 && (pass.Length<6 || !pass.Any(char.IsDigit) || !pass.Contains('H'))){Fail("Security insists on 6 characters, a digit, and an uppercase H. Stamp a digit onto Happy.");return;}
         if(step==3){
@@ -223,7 +226,7 @@ else{
         }
         hint=null;step++;
     }
-    void Restart(){audit=new();studying=recalling=false;dial=new();guess="";router=new();badge=new();phase=CrashPhase.Normal;crashClock.Reset();nextDigit=7;step=domain=misses=0;shownBadge=-1;alias=mail=pass="";agree=finished=false;hint=null;Array.Clear(Earned);watch.Restart();}
+    void Restart(){traceUsed=false;audit=new();studying=recalling=false;dial=new();guess="";router=new();badge=new();phase=CrashPhase.Normal;crashClock.Reset();nextDigit=7;step=domain=misses=0;shownBadge=-1;alias=mail=pass="";agree=finished=false;hint=null;Array.Clear(Earned);watch.Restart();}
     public void Dispose()=>timer?.Dispose();
 }
 
