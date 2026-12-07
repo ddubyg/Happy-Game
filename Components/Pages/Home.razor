@@ -2,6 +2,7 @@
 @rendermode InteractiveServer
 @implements IDisposable
 @using System.Diagnostics
+@using HappyGame.Game
 
 <PageTitle>Happy Game! | Registration Quest</PageTitle>
 <div class="desktop @phase.ToString().ToLowerInvariant()" inert="@(phase != CrashPhase.Normal)">
@@ -14,7 +15,9 @@
 <div class="steps flex items-center justify-between"><b>STEP 0@(step + 1) / 04</b><div class="segments">@for(int i=0;i<4;i++){<i class="@(i<=step?"filled":"")"></i>}</div></div>
 <form class="formbody" @onsubmit="Advance" @onsubmit:preventDefault>
 <h2>@Headings[step]</h2><p class="description">@Descriptions[step]</p>
-@if(step==0){<label for="alias">Username</label><input id="alias" placeholder="e.g. happycamper" maxlength="32" autocomplete="off" @bind="alias" @bind:event="oninput" />}
+@if(step==0){<fieldset class="puzzle"><legend>Badge printer</legend><strong class="ticket">@badge.Print</strong>
+<p>Read the ticket right to left. Move each letter back @badge.Shift places in the alphabet, wrapping A to Z. Add your four decoded capitals to the end of your nickname.</p>
+<code>ABCDEFGHIJKLMNOPQRSTUVWXYZ</code></fieldset><label for="alias">Username</label><input id="alias" placeholder="nickname-CODE!" maxlength="32" autocomplete="off" @bind="alias" @bind:event="oninput" />}
 else if(step==1){<label for="mail">Pretend email address</label><div class="email"><input id="mail" placeholder="e.g. happycamper" autocomplete="off" spellcheck="false" maxlength="32" @bind:get="mail" @bind:set="EditMail" @bind:event="oninput"/><button type="button" class="domain" aria-label="@($"Change email ending. Currently @{Domains[domain]}")" @onclick="CycleDomain">@@@Domains[domain] ↻</button></div><p class="address-preview">Your address: <strong>@($"{mail}@{Domains[domain]}")</strong></p>}
 else if(step==2){<label for="pass">Disposable game password</label><input id="pass" type="text" autocomplete="off" placeholder="Make one up for the game" maxlength="40" @bind:get="pass" @bind:set="TypePassword" @bind:event="oninput"/><div class="digitdesk"><span>Number dispenser</span><button type="button" @onclick="StampDigit">Stamp @nextDigit ↓</button></div>}
 else{<label class="agree"><input type="checkbox" @bind="agree"/> I accept the entirely reasonable terms.</label>}
@@ -61,7 +64,7 @@ else{
 @code{
     readonly string[] Headings = ["Pick a username", "Deliver some mail", "Secure the account", "One last formality"];
     readonly string[] Descriptions = ["Every great adventure starts with a questionable username.", "The mail department only accepts its own cheerful domain.", "Our security officer has very specific tastes.", "Please confirm your enthusiasm for paperwork."];
-    readonly string[] Hints = ["Tip: Choose something that sparks joy.", "Type happycamper in the box. Click the yellow button twice to get @joy.test, then Continue.", "Type a capital H and use the dispenser for a digit. Six characters minimum.", "The finish button has commitment issues. Keep trying."];
+    readonly string[] Hints = ["Format: nickname-CODE! Example: moving B back three gives Y.", "Type happycamper in the box. Click the yellow button twice to get @joy.test, then Continue.", "Type a capital H and use the dispenser for a digit. Six characters minimum.", "The finish button has commitment issues. Keep trying."];
     readonly string[] Domains = ["oops.test","later.test","joy.test"];
     readonly string[] Badges = ["First Steps","Oops!","Still Here","Form Legend"];
     readonly string[] Icons = ["⚑","➤","◷","★"];
@@ -72,6 +75,7 @@ else{
     enum CrashPhase { Normal, Fuse, Blast, Aftermath }
     CrashPhase phase;
     readonly Stopwatch crashClock = new();
+    BadgeCipher badge = new();
     int nextDigit=7;
     int step, domain, misses, dodges, shownBadge=-1;
     string alias="",mail="",pass="";
@@ -147,6 +151,7 @@ else{
         if(step==0){
             if(alias.Trim().Length<3){Fail("At least three characters, please. Joy takes up space.");return;}
             if(!alias.TrimEnd().EndsWith('!')){Fail("The joy inspector demands an exclamation mark at the end!");return;}
+            if(!badge.Accepts(alias)){Fail("Use at least two nickname characters, a hyphen, the four decoded capitals, then !");return;}
             Earned[0]=true;
         }
         if(step==1){
@@ -162,7 +167,7 @@ else{
         }
         hint=null;step++;
     }
-    void Restart(){phase=CrashPhase.Normal;crashClock.Reset();nextDigit=7;step=domain=misses=dodges=0;shownBadge=-1;alias=mail=pass="";agree=finished=false;hint=null;Array.Clear(Earned);watch.Restart();}
+    void Restart(){badge=new();phase=CrashPhase.Normal;crashClock.Reset();nextDigit=7;step=domain=misses=dodges=0;shownBadge=-1;alias=mail=pass="";agree=finished=false;hint=null;Array.Clear(Earned);watch.Restart();}
     public void Dispose()=>timer?.Dispose();
 }
 
