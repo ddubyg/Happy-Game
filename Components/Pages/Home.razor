@@ -21,13 +21,13 @@ else{<label class="agree"><input type="checkbox" @bind="agree"/> I accept the en
 <div class="formfoot flex items-center justify-between"><span class="required">* Required field</span><button class="action @(step==3 && dodges==1?"shift":"")" type="submit">@(step==3?"Finish":"Continue") <span>→</span></button></div>
 </form>}
 else{
-<div class="certificate"><span class="ribbon">★ CERTIFICATE OF COMPLETION</span><h2>Certified Form Filler</h2><p>Awarded to <strong>@alias</strong> for the extraordinary feat of creating one pretend account.</p><p>@TimeText elapsed · @misses misclicks · @Frustration% frustration</p><button class="action" @onclick="Restart">Play again ↻</button></div>}
+<div class="certificate"><span class="ribbon">★ CERTIFICATE OF COMPLETION</span><h2>Certified Form Filler</h2><p>Awarded to <strong>@alias</strong> for the extraordinary feat of creating one pretend account.</p><p>@TimeText elapsed · @misses misclicks · @FrustrationText% frustration</p><button class="action" @onclick="Restart">Play again ↻</button></div>}
 </section>
 <aside class="window monitor"><div class="titlebar green"><span>▥ &nbsp; session_monitor.sys</span><span class="chrome">▔</span></div><div class="monitorbody"><h2>Session Monitor</h2>
 <div class="stat"><span><i class="clock">◷</i>Elapsed time</span><strong>@TimeText</strong></div>
 <div class="stat"><span><i class="cursor">➤</i>Misclicks</span><strong>@misses.ToString("00")</strong></div>
-<div class="stat last"><span><i class="heart">♥</i>Frustration</span><strong>@Frustration%</strong></div>
-<div class="meter"><div style="width:@(Frustration)%"></div></div>
+<div class="stat last"><span><i class="heart">♥</i>Frustration</span><strong>@FrustrationText%</strong></div>
+<div class="meter"><div style="width:@(FrustrationText)%"></div></div>
 <div class="mood"><img src="art/sun.png" alt=""/><span>@Mood</span></div>
 </div></aside></div>
 <section class="window awards"><div class="titlebar yellow"><span>☆ &nbsp; achievements.log</span><b>@Earned.Count(x=>x) / 4 unlocked</b></div><div class="badges">
@@ -51,7 +51,9 @@ else{
     string alias="",mail="",pass="";
     string? hint;
     bool agree, finished;
-    int Frustration => Math.Min(100,misses*12);
+    // Each successive mistake costs half a point more than the last.
+    decimal Frustration => Math.Min(100m, misses * (misses + 3m) / 4m);
+    string FrustrationText => Frustration.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
     string TimeText => $"{(int)watch.Elapsed.TotalMinutes:00}:{watch.Elapsed.Seconds:00}";
     string Mood => Frustration switch { 0=>"“You're doing great!”", <36=>"“Look at you, still trying!”", <72=>"“Have you tried smiling?”", _=>"“Everything is completely fine.”"};
     protected override void OnAfterRender(bool firstRender){
