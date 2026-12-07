@@ -9,3 +9,12 @@
 .digitdesk{display:flex;align-items:center;justify-content:space-between;margin-top:8px;padding:5px 8px;background:#f1ecdf;font:13px var(--mono)}.digitdesk button{border:1px solid var(--line);background:#ffdda3;padding:3px 7px;cursor:pointer}
 
 .address-preview{margin:8px 0;font:14px var(--mono);overflow-wrap:anywhere}
+
+.launch-shell{min-height:100svh;display:grid;place-items:center;padding:24px}
+.launch-window{width:min(100%,740px);text-align:center}
+.launch-sky{height:clamp(100px,21vw,180px);background:#b9e5fd url(art/meadow.png) center/cover;image-rendering:pixelated;border-bottom:2px solid var(--line)}
+.launch-body{padding:clamp(24px,5vw,50px)}
+.launch-body h1{margin:0}
+.launch-body p{margin:12px auto 24px;max-width:42ch}
+.launch-button{display:inline-block;color:var(--ink);text-decoration:none;font:bold clamp(24px,4vw,36px) var(--mono);padding:12px 42px}
+.launch-button:focus-visible{outline:4px solid #326ac2;outline-offset:4px}
