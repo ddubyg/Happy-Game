@@ -15,7 +15,7 @@
 <form class="formbody" @onsubmit="Advance" @onsubmit:preventDefault>
 <h2>@Headings[step]</h2><p class="description">@Descriptions[step]</p>
 @if(step==0){<label for="alias">Username</label><input id="alias" placeholder="e.g. happycamper" maxlength="32" autocomplete="off" @bind="alias" @bind:event="oninput" />}
-else if(step==1){<label for="mail">Pretend email address</label><div class="email"><input id="mail" placeholder="e.g. happycamper" autocomplete="off" spellcheck="false" maxlength="32" @bind="mail" @bind:event="oninput"/><button type="button" class="domain" aria-label="@($"Change email ending. Currently @{Domains[domain]}")" @onclick="CycleDomain">@@@Domains[domain] ↻</button></div><p class="address-preview">Your address: <strong>@($"{mail}@{Domains[domain]}")</strong></p>}
+else if(step==1){<label for="mail">Pretend email address</label><div class="email"><input id="mail" placeholder="e.g. happycamper" autocomplete="off" spellcheck="false" maxlength="32" @bind:get="mail" @bind:set="EditMail" @bind:event="oninput"/><button type="button" class="domain" aria-label="@($"Change email ending. Currently @{Domains[domain]}")" @onclick="CycleDomain">@@@Domains[domain] ↻</button></div><p class="address-preview">Your address: <strong>@($"{mail}@{Domains[domain]}")</strong></p>}
 else if(step==2){<label for="pass">Disposable game password</label><input id="pass" type="text" autocomplete="off" placeholder="Make one up for the game" maxlength="40" @bind:get="pass" @bind:set="TypePassword" @bind:event="oninput"/><div class="digitdesk"><span>Number dispenser</span><button type="button" @onclick="StampDigit">Stamp @nextDigit ↓</button></div>}
 else{<label class="agree"><input type="checkbox" @bind="agree"/> I accept the entirely reasonable terms.</label>}
 <p class="hint" aria-live="polite"><span>✦</span> @(hint ?? Hints[step])</p>
@@ -120,6 +120,15 @@ else{
     void StampDigit(){
         if(pass.Length>=40){Fail("The dispenser needs one empty space.");return;}
         pass+=nextDigit.ToString();nextDigit=(nextDigit+3)%10;hint=null;
+    }
+    void EditMail(string? value){
+        mail=value?.Trim() ?? "";
+        int separator=mail.IndexOf('@');
+        if(separator > 0 && separator == mail.LastIndexOf('@')){
+            mail=mail[..separator];
+            hint="I kept the name from your address. Choose @joy.test with the yellow button.";
+        }
+        else hint=null;
     }
     void CycleDomain(){domain=(domain+1)%Domains.Length;hint=null;}
     void ShowBadge(int i)=>shownBadge=shownBadge==i?-1:i;
