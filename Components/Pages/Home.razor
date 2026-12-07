@@ -18,7 +18,10 @@
 @if(step==0){<fieldset class="puzzle"><legend>Badge printer</legend><strong class="ticket">@badge.Print</strong>
 <p>Read the ticket right to left. Move each letter back @badge.Shift places in the alphabet, wrapping A to Z. Add your four decoded capitals to the end of your nickname.</p>
 <code>ABCDEFGHIJKLMNOPQRSTUVWXYZ</code></fieldset><label for="alias">Username</label><input id="alias" placeholder="nickname-CODE!" maxlength="32" autocomplete="off" @bind="alias" @bind:event="oninput" />}
-else if(step==1){<label for="mail">Pretend email address</label><div class="email"><input id="mail" placeholder="e.g. happycamper" autocomplete="off" spellcheck="false" maxlength="32" @bind:get="mail" @bind:set="EditMail" @bind:event="oninput"/><button type="button" class="domain" aria-label="@($"Change email ending. Currently @{Domains[domain]}")" @onclick="CycleDomain">@@@Domains[domain] ↻</button></div><p class="address-preview">Your address: <strong>@($"{mail}@{Domains[domain]}")</strong></p>}
+else if(step==1){<label for="mail">Pretend email address</label><div class="email"><input id="mail" placeholder="e.g. happycamper" autocomplete="off" spellcheck="false" maxlength="32" @bind:get="mail" @bind:set="EditMail" @bind:event="oninput"/><button type="button" class="domain" aria-label="@($"Change email ending. Currently @{Domains[domain]}")" @onclick="CycleDomain">@@@Domains[domain] ↻</button></div><fieldset class="puzzle"><legend>Mail routing panel</legend><p>Clear all 16 lamps to send your address. A switch flips its own lamp and its neighbors above, below, left and right. Press it twice to undo.</p>
+<div class="lamp-grid">@for(int i=0;i<16;i++){var key=i;bool lit=(router.Lamps & (1<<i))!=0;<button class="lamp @(lit?"lit":"")" type="button" aria-label="@($"Row {i/4+1}, column {i%4+1}")" aria-pressed="@lit.ToString().ToLowerInvariant()" disabled="@(router.Lamps==0)" @onclick="()=>router.Press(key)">@(lit?"ON":"off")</button>}</div>
+<button type="button" class="domain" @onclick="ResetRouter">Reset panel</button> <button type="button" class="domain" disabled="@(router.Lamps==0)" @onclick="TraceRoute">Trace one switch</button></fieldset>
+<p class="address-preview">Your address: <strong>@($"{mail}@{Domains[domain]}")</strong></p>}
 else if(step==2){<label for="pass">Disposable game password</label><input id="pass" type="text" autocomplete="off" placeholder="Make one up for the game" maxlength="40" @bind:get="pass" @bind:set="TypePassword" @bind:event="oninput"/><div class="digitdesk"><span>Number dispenser</span><button type="button" @onclick="StampDigit">Stamp @nextDigit ↓</button></div>}
 else{<label class="agree"><input type="checkbox" @bind="agree"/> I accept the entirely reasonable terms.</label>}
 <p class="hint" aria-live="polite"><span>✦</span> @(hint ?? Hints[step])</p>
@@ -75,6 +78,13 @@ else{
     enum CrashPhase { Normal, Fuse, Blast, Aftermath }
     CrashPhase phase;
     readonly Stopwatch crashClock = new();
+    MailRouter router = new();
+    void ResetRouter(){router.Reset();hint=null;}
+    void TraceRoute(){
+        if(router.Lamps==0)return;
+        var key=router.NextSwitch;
+        hint=$"A shortest route starts at row {key/4+1}, column {key%4+1}.";
+    }
     BadgeCipher badge = new();
     int nextDigit=7;
     int step, domain, misses, dodges, shownBadge=-1;
@@ -157,6 +167,7 @@ else{
         if(step==1){
             if(mail.Contains('@')){Fail("Only type the part before @ in the box. The yellow button supplies the ending.");return;}
             if(!System.Text.RegularExpressions.Regex.IsMatch(mail,@"^[a-zA-Z0-9._+-]+$")){Fail("Try happycamper in the box, without spaces.");return;}
+            if(router.Lamps!=0){Fail("The mail panel still has lit lamps. Trace one switch if you need a clue.");return;}
             if(domain!=2){Fail("Click the yellow button until it reads @joy.test, then Continue.");return;}
         }
         if(step==2 && (pass.Length<6 || !pass.Any(char.IsDigit) || !pass.Contains('H'))){Fail("Security insists on 6 characters, a digit, and an uppercase H. Stamp a digit onto Happy.");return;}
@@ -167,7 +178,7 @@ else{
         }
         hint=null;step++;
     }
-    void Restart(){badge=new();phase=CrashPhase.Normal;crashClock.Reset();nextDigit=7;step=domain=misses=dodges=0;shownBadge=-1;alias=mail=pass="";agree=finished=false;hint=null;Array.Clear(Earned);watch.Restart();}
+    void Restart(){router=new();badge=new();phase=CrashPhase.Normal;crashClock.Reset();nextDigit=7;step=domain=misses=dodges=0;shownBadge=-1;alias=mail=pass="";agree=finished=false;hint=null;Array.Clear(Earned);watch.Restart();}
     public void Dispose()=>timer?.Dispose();
 }
 
