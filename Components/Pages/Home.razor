@@ -27,9 +27,18 @@ else if(step==2){<label for="pass">Disposable game password</label><input id="pa
 @if(!dial.Open){<label for="guess">Dial combination</label><div class="email"><input id="guess" type="text" maxlength="4" inputmode="numeric" placeholder="1122" @bind="guess" @bind:event="oninput" /><button type="button" class="domain" @onclick="TestDial">Test code</button></div>}
 @if(dial.History.Count>0){<table class="readings"><thead><tr><th>Code</th><th>Exact</th><th>Misplaced</th></tr></thead><tbody>@foreach(var r in dial.History.AsEnumerable().Reverse()){<tr><td>@r.Guess</td><td>@r.Exact</td><td>@r.Misplaced</td></tr>}</tbody></table>}
 </fieldset>}
-else{<label class="agree"><input type="checkbox" @bind="agree"/> I accept the entirely reasonable terms.</label>}
+else{
+<fieldset class="puzzle"><legend>Seal audit · batch @Math.Min(3,audit.Round+1) of 3</legend>
+@if(audit.Done){<strong>All three batches approved.</strong>}
+else{
+<p>Study the strip, then stamp it from right to left. @if(audit.Round==2){<strong>For this batch, also move each seal one place along the cycle: Sun → Leaf → Bell → Moon → Sun.</strong>}</p>
+@if(studying){<div class="seal-strip">@foreach(var seal in audit.Strip){<span>@SealAudit.Names[seal]</span>}</div><button type="button" class="domain" @onclick="HideStrip">Hide and stamp</button>}
+else if(!recalling){<button type="button" class="domain" @onclick="StudyStrip">Inspect strip</button>}
+else{<p>Stamped @audit.Entered of @audit.Strip.Length</p><div class="seal-strip">@for(int i=0;i<SealAudit.Names.Count;i++){var key=i;<button type="button" class="domain" @onclick="()=>StampSeal(key)">@SealAudit.Names[i]</button>}</div>}
+}
+</fieldset><label class="agree"><input type="checkbox" @bind="agree"/> I accept the entirely reasonable terms.</label>}
 <p class="hint" aria-live="polite"><span>✦</span> @(hint ?? Hints[step])</p>
-<div class="formfoot flex items-center justify-between"><span class="required">* Required field</span><button class="action @(step==3 && dodges==1?"shift":"")" type="submit">@(step==3?"Finish":"Continue") <span>→</span></button></div>
+<div class="formfoot flex items-center justify-between"><span class="required">* Required field</span><button class="action " type="submit">@(step==3?"Finish":"Continue") <span>→</span></button></div>
 </form>}
 else{
 <div class="certificate"><span class="ribbon">★ CERTIFICATE OF COMPLETION</span><h2>Certified Form Filler</h2><p>Awarded to <strong>@alias</strong> for the extraordinary feat of creating one pretend account.</p><p>@TimeText elapsed · @misses misclicks · @FrustrationText% frustration</p><button class="action" @onclick="Restart">Play again ↻</button></div>}
@@ -71,7 +80,7 @@ else{
 @code{
     readonly string[] Headings = ["Pick a username", "Deliver some mail", "Secure the account", "One last formality"];
     readonly string[] Descriptions = ["Every great adventure starts with a questionable username.", "The mail department only accepts its own cheerful domain.", "Our security officer has very specific tastes.", "Please confirm your enthusiasm for paperwork."];
-    readonly string[] Hints = ["Format: nickname-CODE! Example: moving B back three gives Y.", "Type happycamper in the box. Click the yellow button twice to get @joy.test, then Continue.", "Type a capital H and use the dispenser for a digit. Six characters minimum.", "The finish button has commitment issues. Keep trying."];
+    readonly string[] Hints = ["Format: nickname-CODE! Example: moving B back three gives Y.", "Type happycamper in the box. Click the yellow button twice to get @joy.test, then Continue.", "Type a capital H and use the dispenser for a digit. Six characters minimum.", "Each strip stays visible for four seconds. Take as long as you need to stamp it."];
     readonly string[] Domains = ["oops.test","later.test","joy.test"];
     readonly string[] Badges = ["First Steps","Oops!","Still Here","Form Legend"];
     readonly string[] Icons = ["⚑","➤","◷","★"];
@@ -82,6 +91,26 @@ else{
     enum CrashPhase { Normal, Fuse, Blast, Aftermath }
     CrashPhase phase;
     readonly Stopwatch crashClock = new();
+    SealAudit audit = new();
+    bool studying, recalling;
+    long hideAt;
+    void StudyStrip(){
+        studying=true;
+        hideAt=watch.ElapsedMilliseconds+4000;
+        hint=null;
+    }
+    void HideStrip(){studying=false;recalling=true;}
+    void StampSeal(int key){
+        if(!recalling || audit.Done || phase!=CrashPhase.Normal)return;
+        int round=audit.Round;
+        if(!audit.Stamp(key)){
+            recalling=false;
+            Fail("Batch rejected. Inspect the same strip and try again.");
+        } else if(audit.Round!=round){
+            recalling=false;
+            hint=audit.Done?"Audit complete. Sign below.":"Batch approved. Inspect the next strip.";
+        }
+    }
     SecurityDial dial = new();
     string guess="";
     void TestDial(){
@@ -101,7 +130,7 @@ else{
     }
     BadgeCipher badge = new();
     int nextDigit=7;
-    int step, domain, misses, dodges, shownBadge=-1;
+    int step, domain, misses, shownBadge=-1;
     string alias="",mail="",pass="";
     string? hint;
     bool agree, finished;
@@ -132,6 +161,7 @@ else{
             focusRestart=true;
             crashClock.Reset();
         }
+        if(studying && phase==CrashPhase.Normal && watch.ElapsedMilliseconds >= hideAt)HideStrip();
         if(phase == CrashPhase.Normal)Earned[2] |= watch.Elapsed.TotalMinutes>=1;
         StateHasChanged();
     }
@@ -187,13 +217,13 @@ else{
         if(step==2 && !dial.Open){Fail("Unlock the security dial first.");return;}
         if(step==2 && (pass.Length<6 || !pass.Any(char.IsDigit) || !pass.Contains('H'))){Fail("Security insists on 6 characters, a digit, and an uppercase H. Stamp a digit onto Happy.");return;}
         if(step==3){
+            if(!audit.Done){Fail("Finish all three seal batches before signing.");return;}
             if(!agree){Fail("Please tick the enthusiasm box. Enthusiastically.");return;}
-            if(dodges++<2){Fail(dodges==1?"Finish scooted over. Catch it again.":"Fine. One more click and it's official.");return;}
             watch.Stop();Earned[2] |= watch.Elapsed.TotalMinutes>=1;Earned[3]=true;finished=true;pass="";return;
         }
         hint=null;step++;
     }
-    void Restart(){dial=new();guess="";router=new();badge=new();phase=CrashPhase.Normal;crashClock.Reset();nextDigit=7;step=domain=misses=dodges=0;shownBadge=-1;alias=mail=pass="";agree=finished=false;hint=null;Array.Clear(Earned);watch.Restart();}
+    void Restart(){audit=new();studying=recalling=false;dial=new();guess="";router=new();badge=new();phase=CrashPhase.Normal;crashClock.Reset();nextDigit=7;step=domain=misses=0;shownBadge=-1;alias=mail=pass="";agree=finished=false;hint=null;Array.Clear(Earned);watch.Restart();}
     public void Dispose()=>timer?.Dispose();
 }
 
