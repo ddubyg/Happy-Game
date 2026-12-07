@@ -1,0 +1,7 @@
+.git
+.devcontainer
+bin
+obj
+node_modules
+*.bundle
+*.user
