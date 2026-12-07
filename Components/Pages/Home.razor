@@ -14,7 +14,7 @@
 <form class="formbody" @onsubmit="Advance" @onsubmit:preventDefault>
 <h2>@Headings[step]</h2><p class="description">@Descriptions[step]</p>
 @if(step==0){<label for="alias">Username</label><input id="alias" placeholder="e.g. happycamper" maxlength="32" autocomplete="off" @bind="alias" @bind:event="oninput" />}
-else if(step==1){<label for="mail">Pretend email address</label><div class="email"><input id="mail" placeholder="happycamper" maxlength="32" @bind="mail" @bind:event="oninput"/><button type="button" class="domain" @onclick="CycleDomain">@@@Domains[domain] ↻</button></div>}
+else if(step==1){<label for="mail">Pretend email address</label><div class="email"><input id="mail" placeholder="e.g. happycamper" autocomplete="off" spellcheck="false" maxlength="32" @bind="mail" @bind:event="oninput"/><button type="button" class="domain" @onclick="CycleDomain">@@@Domains[domain] ↻</button></div>}
 else if(step==2){<label for="pass">Disposable game password</label><input id="pass" type="text" autocomplete="off" placeholder="Make one up for the game" maxlength="40" @bind:get="pass" @bind:set="TypePassword" @bind:event="oninput"/><div class="digitdesk"><span>Number dispenser</span><button type="button" @onclick="StampDigit">Stamp @nextDigit ↓</button></div>}
 else{<label class="agree"><input type="checkbox" @bind="agree"/> I accept the entirely reasonable terms.</label>}
 <p class="hint" aria-live="polite"><span>✦</span> @(hint ?? Hints[step])</p>
@@ -38,7 +38,7 @@ else{
 @code{
     readonly string[] Headings = ["Pick a username", "Deliver some mail", "Secure the account", "One last formality"];
     readonly string[] Descriptions = ["Every great adventure starts with a questionable username.", "The mail department only accepts its own cheerful domain.", "Our security officer has very specific tastes.", "Please confirm your enthusiasm for paperwork."];
-    readonly string[] Hints = ["Tip: Choose something that sparks joy.", "Click the domain to cycle until you reach joy.test.", "Type a capital H and use the dispenser for a digit. Six characters minimum.", "The finish button has commitment issues. Keep trying."];
+    readonly string[] Hints = ["Tip: Choose something that sparks joy.", "Type happycamper in the box. Click the yellow button twice to get @joy.test, then Continue.", "Type a capital H and use the dispenser for a digit. Six characters minimum.", "The finish button has commitment issues. Keep trying."];
     readonly string[] Domains = ["oops.test","later.test","joy.test"];
     readonly string[] Badges = ["First Steps","Oops!","Still Here","Form Legend"];
     readonly string[] Icons = ["⚑","➤","◷","★"];
