@@ -45,7 +45,7 @@ else{
                 <div class="report-body">
                     <h2>The form blew up.</h2>
                     <p>@TimeText elapsed · @misses misclicks · 100% frustration</p>
-                    <button class="action" @onclick="Restart">Restart</button>
+                    <button @ref="restartButton" class="action" @onclick="Restart">Restart</button>
                 </div>
             </div>
         }
@@ -82,7 +82,13 @@ else{
     string FrustrationText => Frustration.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
     string TimeText => $"{(int)watch.Elapsed.TotalMinutes:00}:{watch.Elapsed.Seconds:00}";
     string Mood => Frustration switch { 0=>"“You're doing great!”", <36=>"“Look at you, still trying!”", <72=>"“Have you tried smiling?”", _=>"“Everything is completely fine.”"};
-    protected override void OnAfterRender(bool firstRender){
+    ElementReference restartButton;
+    bool focusRestart;
+    protected override async Task OnAfterRenderAsync(bool firstRender){
+        if(focusRestart){
+            focusRestart=false;
+            await restartButton.FocusAsync();
+        }
         if(!firstRender)return;
         watch.Start();
         timer=new(_=>_ = InvokeAsync(Tick), null,1000,1000);
@@ -95,6 +101,7 @@ else{
         }
         else if(phase == CrashPhase.Blast && crashClock.ElapsedMilliseconds >= 1100){
             phase=CrashPhase.Aftermath;
+            focusRestart=true;
             crashClock.Reset();
         }
         if(phase == CrashPhase.Normal)Earned[2] |= watch.Elapsed.TotalMinutes>=1;
