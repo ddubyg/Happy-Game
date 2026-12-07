@@ -7,3 +7,5 @@
 @media(max-width:760px){.shell{width:calc(100% - 28px)}.dashboard{grid-template-columns:1fr}.hero:before{background-size:auto 100%;background-position:67% center;opacity:.68}.hero-copy{padding:16px}.hero{min-height:180px}.hero-copy p{max-width:260px}.badges{grid-template-columns:1fr 1fr}.formbody,.certificate{padding:16px}.steps{padding:18px 16px 0}.topbar .shell{height:55px}.hero{margin-top:20px}footer{gap:15px}.badge{padding:8px;gap:7px}.brand{font-size:22px}}
 @media(max-width:380px){.badges{gap:6px;padding:9px}.badgeicon{width:24px}.badge strong{font-size:13px}.email{flex-wrap:wrap}}
 .digitdesk{display:flex;align-items:center;justify-content:space-between;margin-top:8px;padding:5px 8px;background:#f1ecdf;font:13px var(--mono)}.digitdesk button{border:1px solid var(--line);background:#ffdda3;padding:3px 7px;cursor:pointer}
+
+.address-preview{margin:8px 0;font:14px var(--mono);overflow-wrap:anywhere}
