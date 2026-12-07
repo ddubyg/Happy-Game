@@ -27,7 +27,7 @@ else{
 <div class="stat"><span><i class="clock">◷</i>Elapsed time</span><strong>@TimeText</strong></div>
 <div class="stat"><span><i class="cursor">➤</i>Misclicks</span><strong>@misses.ToString("00")</strong></div>
 <div class="stat last"><span><i class="heart">♥</i>Frustration</span><strong>@FrustrationText%</strong></div>
-<div class="meter"><div style="width:@(FrustrationText)%"></div></div>
+<div class="meter @(Frustration >= 75 ? "danger" : "")" role="meter" aria-label="Frustration" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@FrustrationText"><div style="width:@(FrustrationText)%"></div></div>
 <div class="mood"><img src="art/sun.png" alt=""/><span>@Mood</span></div>
 </div></aside></div>
 <section class="window awards"><div class="titlebar yellow"><span>☆ &nbsp; achievements.log</span><b>@Earned.Count(x=>x) / 4 unlocked</b></div><div class="badges">

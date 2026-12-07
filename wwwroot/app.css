@@ -18,3 +18,5 @@
 .launch-body p{margin:12px auto 24px;max-width:42ch}
 .launch-button{display:inline-block;color:var(--ink);text-decoration:none;font:bold clamp(24px,4vw,36px) var(--mono);padding:12px 42px}
 .launch-button:focus-visible{outline:4px solid #326ac2;outline-offset:4px}
+
+.meter div{transition:width .25s ease-out}.meter.danger div{background:repeating-linear-gradient(135deg,#ce6056 0 6px,#ffb45b 6px 12px)}
