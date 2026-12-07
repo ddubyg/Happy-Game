@@ -4,6 +4,7 @@
 @using System.Diagnostics
 
 <PageTitle>Happy Game! | Registration Quest</PageTitle>
+<div class="desktop @phase.ToString().ToLowerInvariant()" inert="@(phase != CrashPhase.Normal)">
 <header class="topbar"><div class="shell flex items-center justify-between"><div class="brand flex items-center gap-3"><img src="art/sun.png" alt="" />Happy Game!</div><div class="online flex items-center gap-2"><i></i> System online</div></div></header>
 <main class="shell">
 <section class="hero"><div class="hero-copy"><span class="ribbon">✦ HAPPY OS / V1.0</span><h1>Registration Quest</h1><p>One simple form. What could possibly go wrong?</p></div></section>
@@ -35,6 +36,12 @@ else{
 </div>@if(shownBadge>=0){<p class="badgeinfo" role="status"><b>@Badges[shownBadge]</b> · @BadgeNotes[shownBadge]</p>}</section>
 <footer class="flex justify-between"><span>● &nbsp; Happy OS is running</span><span>Made with excessive optimism.</span></footer>
 </main>
+</div>
+@if(phase != CrashPhase.Normal){
+    <section class="crash-layer" role="status" aria-label="Frustration overload">
+        <h2>Frustration overload</h2>
+    </section>
+}
 @code{
     readonly string[] Headings = ["Pick a username", "Deliver some mail", "Secure the account", "One last formality"];
     readonly string[] Descriptions = ["Every great adventure starts with a questionable username.", "The mail department only accepts its own cheerful domain.", "Our security officer has very specific tastes.", "Please confirm your enthusiasm for paperwork."];
@@ -46,6 +53,9 @@ else{
     readonly bool[] Earned = new bool[4];
     readonly Stopwatch watch = new();
     System.Threading.Timer? timer;
+    enum CrashPhase { Normal, Fuse, Blast, Aftermath }
+    CrashPhase phase;
+    readonly Stopwatch crashClock = new();
     int nextDigit=7;
     int step, domain, misses, dodges, shownBadge=-1;
     string alias="",mail="",pass="";
@@ -61,7 +71,7 @@ else{
         watch.Start();
         timer=new(_=>_ = InvokeAsync(Tick), null,1000,1000);
     }
-    void Tick(){if(finished)return; Earned[2] |= watch.Elapsed.TotalMinutes>=1; StateHasChanged();}
+    void Tick(){if(finished || phase != CrashPhase.Normal)return; Earned[2] |= watch.Elapsed.TotalMinutes>=1; StateHasChanged();}
     void TypePassword(string? typed){
         typed ??= "";
 
@@ -78,9 +88,18 @@ else{
     }
     void CycleDomain(){domain=(domain+1)%Domains.Length;hint=null;}
     void ShowBadge(int i)=>shownBadge=shownBadge==i?-1:i;
-    void Fail(string message){hint=message;misses++;Earned[1]=true;}
+    void Fail(string message){
+        if(finished || phase != CrashPhase.Normal)return;
+        hint=message;
+        misses++;
+        Earned[1]=true;
+        if(Frustration < 100)return;
+        watch.Stop();
+        phase=CrashPhase.Fuse;
+        crashClock.Restart();
+    }
     void Advance(){
-        if(finished)return;
+        if(finished || phase != CrashPhase.Normal)return;
         if(step==0){
             if(alias.Trim().Length<3){Fail("At least three characters, please. Joy takes up space.");return;}
             if(!alias.TrimEnd().EndsWith('!')){Fail("The joy inspector demands an exclamation mark at the end!");return;}

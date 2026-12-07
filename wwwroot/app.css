@@ -20,3 +20,5 @@
 .launch-button:focus-visible{outline:4px solid #326ac2;outline-offset:4px}
 
 .meter div{transition:width .25s ease-out}.meter.danger div{background:repeating-linear-gradient(135deg,#ce6056 0 6px,#ffb45b 6px 12px)}
+
+.crash-layer{position:fixed;inset:0;z-index:20;display:grid;align-content:center;justify-items:center;gap:16px;padding:20px;text-align:center;background:#fff3dceb}.desktop[inert]{pointer-events:none}
