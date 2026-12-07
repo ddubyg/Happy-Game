@@ -22,7 +22,11 @@ else if(step==1){<label for="mail">Pretend email address</label><div class="emai
 <div class="lamp-grid">@for(int i=0;i<16;i++){var key=i;bool lit=(router.Lamps & (1<<i))!=0;<button class="lamp @(lit?"lit":"")" type="button" aria-label="@($"Row {i/4+1}, column {i%4+1}")" aria-pressed="@lit.ToString().ToLowerInvariant()" disabled="@(router.Lamps==0)" @onclick="()=>router.Press(key)">@(lit?"ON":"off")</button>}</div>
 <button type="button" class="domain" @onclick="ResetRouter">Reset panel</button> <button type="button" class="domain" disabled="@(router.Lamps==0)" @onclick="TraceRoute">Trace one switch</button></fieldset>
 <p class="address-preview">Your address: <strong>@($"{mail}@{Domains[domain]}")</strong></p>}
-else if(step==2){<label for="pass">Disposable game password</label><input id="pass" type="text" autocomplete="off" placeholder="Make one up for the game" maxlength="40" @bind:get="pass" @bind:set="TypePassword" @bind:event="oninput"/><div class="digitdesk"><span>Number dispenser</span><button type="button" @onclick="StampDigit">Stamp @nextDigit ↓</button></div>}
+else if(step==2){<label for="pass">Disposable game password</label><input id="pass" type="text" autocomplete="off" placeholder="Make one up for the game" maxlength="40" @bind:get="pass" @bind:set="TypePassword" @bind:event="oninput"/><div class="digitdesk"><span>Number dispenser</span><button type="button" @onclick="StampDigit">Stamp @nextDigit ↓</button></div>
+<fieldset class="puzzle"><legend>Security dial</legend><p>Crack a four-digit code using 1 through 6. Digits can repeat. Exact means right digit and position. Misplaced means right digit in another position. Each digit counts once.</p>
+@if(!dial.Open){<label for="guess">Dial combination</label><div class="email"><input id="guess" type="text" maxlength="4" inputmode="numeric" placeholder="1122" @bind="guess" @bind:event="oninput" /><button type="button" class="domain" @onclick="TestDial">Test code</button></div>}
+@if(dial.History.Count>0){<table class="readings"><thead><tr><th>Code</th><th>Exact</th><th>Misplaced</th></tr></thead><tbody>@foreach(var r in dial.History.AsEnumerable().Reverse()){<tr><td>@r.Guess</td><td>@r.Exact</td><td>@r.Misplaced</td></tr>}</tbody></table>}
+</fieldset>}
 else{<label class="agree"><input type="checkbox" @bind="agree"/> I accept the entirely reasonable terms.</label>}
 <p class="hint" aria-live="polite"><span>✦</span> @(hint ?? Hints[step])</p>
 <div class="formfoot flex items-center justify-between"><span class="required">* Required field</span><button class="action @(step==3 && dodges==1?"shift":"")" type="submit">@(step==3?"Finish":"Continue") <span>→</span></button></div>
@@ -78,6 +82,16 @@ else{
     enum CrashPhase { Normal, Fuse, Blast, Aftermath }
     CrashPhase phase;
     readonly Stopwatch crashClock = new();
+    SecurityDial dial = new();
+    string guess="";
+    void TestDial(){
+        if(phase!=CrashPhase.Normal || finished || dial.Open)return;
+        var error=dial.TryGuess(guess);
+        if(error!=null){hint=error;return;}
+        guess="";
+        if(!dial.Open)Fail("Reading logged. Use the counts to eliminate combinations.");
+        else hint="Dial unlocked. Your password can now be filed.";
+    }
     MailRouter router = new();
     void ResetRouter(){router.Reset();hint=null;}
     void TraceRoute(){
@@ -170,6 +184,7 @@ else{
             if(router.Lamps!=0){Fail("The mail panel still has lit lamps. Trace one switch if you need a clue.");return;}
             if(domain!=2){Fail("Click the yellow button until it reads @joy.test, then Continue.");return;}
         }
+        if(step==2 && !dial.Open){Fail("Unlock the security dial first.");return;}
         if(step==2 && (pass.Length<6 || !pass.Any(char.IsDigit) || !pass.Contains('H'))){Fail("Security insists on 6 characters, a digit, and an uppercase H. Stamp a digit onto Happy.");return;}
         if(step==3){
             if(!agree){Fail("Please tick the enthusiasm box. Enthusiastically.");return;}
@@ -178,7 +193,7 @@ else{
         }
         hint=null;step++;
     }
-    void Restart(){router=new();badge=new();phase=CrashPhase.Normal;crashClock.Reset();nextDigit=7;step=domain=misses=dodges=0;shownBadge=-1;alias=mail=pass="";agree=finished=false;hint=null;Array.Clear(Earned);watch.Restart();}
+    void Restart(){dial=new();guess="";router=new();badge=new();phase=CrashPhase.Normal;crashClock.Reset();nextDigit=7;step=domain=misses=dodges=0;shownBadge=-1;alias=mail=pass="";agree=finished=false;hint=null;Array.Clear(Earned);watch.Restart();}
     public void Dispose()=>timer?.Dispose();
 }
 
