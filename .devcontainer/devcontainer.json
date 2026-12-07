@@ -1,0 +1,9 @@
+{
+  "name": "Happy Game",
+  "image": "mcr.microsoft.com/dotnet/sdk:10.0",
+  "forwardPorts": [5265],
+  "portsAttributes": {
+    "5265": { "label": "Happy Game", "onAutoForward": "openPreview" }
+  },
+  "postStartCommand": "nohup dotnet run --launch-profile http --urls http://0.0.0.0:5265 > /tmp/happy-game.log 2>&1 < /dev/null &"
+}
