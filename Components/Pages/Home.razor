@@ -39,6 +39,16 @@ else{
 </div>
 @if(phase != CrashPhase.Normal){
     <section class="crash-layer @phase.ToString().ToLowerInvariant()" role="status" aria-label="Frustration overload">
+        @if(phase == CrashPhase.Aftermath){
+            <div class="window crash-report">
+                <div class="titlebar yellow">crash_report.log</div>
+                <div class="report-body">
+                    <h2>The form blew up.</h2>
+                    <p>@TimeText elapsed · @misses misclicks · 100% frustration</p>
+                    <button class="action" @onclick="Restart">Restart</button>
+                </div>
+            </div>
+        }
         @if(phase == CrashPhase.Blast){
             <div class="burst" aria-label="The form explodes"></div>
         }
@@ -136,7 +146,7 @@ else{
         }
         hint=null;step++;
     }
-    void Restart(){nextDigit=7;step=domain=misses=dodges=0;shownBadge=-1;alias=mail=pass="";agree=finished=false;hint=null;Array.Clear(Earned);watch.Restart();}
+    void Restart(){phase=CrashPhase.Normal;crashClock.Reset();nextDigit=7;step=domain=misses=dodges=0;shownBadge=-1;alias=mail=pass="";agree=finished=false;hint=null;Array.Clear(Earned);watch.Restart();}
     public void Dispose()=>timer?.Dispose();
 }
 

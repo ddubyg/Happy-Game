@@ -36,3 +36,6 @@
 .desktop.blast .awards,.desktop.blast footer{--dx:-8vw;--dy:55vh;--spin:-11deg}
 @keyframes scatter{to{transform:translate(var(--dx),var(--dy)) rotate(var(--spin));opacity:0}}
 @keyframes detonate{0%{transform:scale(.2)}65%{transform:scale(20)}100%{transform:scale(24);opacity:0}}
+
+.desktop.aftermath{visibility:hidden}.crash-layer.aftermath{background:#293144}
+.crash-report{width:min(440px,100%)}.report-body{padding:30px 18px}.report-body p{margin:12px 0 22px;font:14px var(--mono)}
