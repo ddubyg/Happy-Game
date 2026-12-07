@@ -84,7 +84,11 @@ else{
             if(!alias.TrimEnd().EndsWith('!')){Fail("The joy inspector demands an exclamation mark at the end!");return;}
             Earned[0]=true;
         }
-        if(step==1 && (domain!=2 || !System.Text.RegularExpressions.Regex.IsMatch(mail,@"^[a-zA-Z0-9._+-]+$"))){Fail("Use letters or digits before the @ and click the domain until it says joy.test.");return;}
+        if(step==1){
+            if(mail.Contains('@')){Fail("Only type the part before @ in the box. The yellow button supplies the ending.");return;}
+            if(!System.Text.RegularExpressions.Regex.IsMatch(mail,@"^[a-zA-Z0-9._+-]+$")){Fail("Try happycamper in the box, without spaces.");return;}
+            if(domain!=2){Fail("Click the yellow button until it reads @joy.test, then Continue.");return;}
+        }
         if(step==2 && (pass.Length<6 || !pass.Any(char.IsDigit) || !pass.Contains('H'))){Fail("Security insists on 6 characters, a digit, and an uppercase H. Stamp a digit onto Happy.");return;}
         if(step==3){
             if(!agree){Fail("Please tick the enthusiasm box. Enthusiastically.");return;}
